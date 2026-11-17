@@ -1,0 +1,14 @@
+This project is called Slop Invaders.  It is maintained in the Git repository "SlopInvaders", which has alraedy been created.
+The app is a Javascript app - style will be in style.css, html in index.html and Javacsript logic in logic.js
+* The app is a game.  There is only one screen.  The UI is dominated by a single canvas.
+* The "game loop" manage game objects.  This game loop will run every 50 milliseconds.
+
+Key objects:
+* The game can be in two modes - started or stopped.
+*  PlayerAvatar is controlled by the player with the mouse.
+
+
+Common tests:
+* When the app starts, clicking the Start button will start the game.
+* When the mouse moves it will move the PlayerAvatar
+
