@@ -1,4 +1,76 @@
-// --- GAME STATE ---
+const POOF_WORDS = ["Poof!", "Bam!", "Pow!", "Boom!", "Arrgh", "Blah!", "Foo!"];
+
+class Poof {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.creationTime = Date.now();
+        this.lifespan = 4000; // 4 seconds
+        this.word = POOF_WORDS[Math.floor(Math.random() * POOF_WORDS.length)];
+        this.dots = [];
+        this.size = Math.random() * 20 + 10;
+        this.setupDots();
+    }
+
+    setupDots() {
+        for (let i = 0; i < 20; i++) {
+            // Create a dot with random initial spread velocity
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 0.5 + 0.5;
+            this.dots.push({
+                x: this.x + Math.cos(angle) * (Math.random() * this.size * 1.5),
+                y: this.y + Math.sin(angle) * (Math.random() * this.size * 1.5),
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                radius: Math.random() * 3 + 1,
+                color: `hsl(${Math.random() * 360}, 100%, 60%)`
+            });
+        }
+    }
+
+    update() {
+        // Check for expiration
+        const now = Date.now();
+        if (now - this.creationTime > this.lifespan) {
+            return true; // Signal to be deleted
+        }
+
+        // Update dot positions (slow spread)
+        this.dots.forEach(dot => {
+            // Movement is scaled down to ensure slow spread
+            dot.x += dot.vx * 0.2;
+            dot.y += dot.vy * 0.2;
+        });
+        return false; // Not expired
+    }
+
+    draw(ctx) {
+        // 1. Draw dots
+        this.dots.forEach(dot => {
+            ctx.beginPath();
+            ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
+            ctx.fillStyle = dot.color;
+            ctx.fill();
+        });
+
+        // 2. Draw word at the center
+        ctx.font = `${this.size}px sans-serif`;
+        ctx.fillStyle = 'red';
+        ctx.textAlign = 'center';
+        // Draw the word near the initial center point
+        ctx.fillText(this.word, this.x, this.y + this.size / 3);
+        ctx.textAlign = 'left'; // Reset alignment
+    }
+}
+
+function poofStorm(count) {
+    for (let i = 0; i < count; i++) {
+        // Spawn at random places on the screen, ensuring they are visible
+        const x = Math.random() * (canvas.width - 200) + 100;
+        const y = Math.random() * (canvas.height - 200) + 100;
+        activePoofs.push(new Poof(x, y));
+    }
+}
 let gameState = 'stopped';
 let canvas, ctx;
 let playerAvatar = {
@@ -9,6 +81,7 @@ let playerAvatar = {
 };
 let playerScore = 0;
 let scoreFlashState = { active: false, timer: 0 };
+let activePoofs = [];
 
 // --- DOM ELEMENTS & SETUP ---
 const gameOverlay = document.getElementById('gameOverlay');
@@ -43,6 +116,9 @@ function update() {
     // Update avatar's X position, constraining it within canvas bounds
     playerAvatar.x = Math.min(Math.max(mouseX - playerAvatar.width / 2, 0), canvas.width - playerAvatar.width);
 
+    // Update Poofs: remove expired ones
+    activePoofs = activePoofs.filter(poof => !poof.update());
+
     // --- NEW: SCORE UPDATE PLACEHOLDER ---
     // In a real game, this would be triggered when an enemy is hit.
     // For testing the flash, let's simulate a score change every 2 seconds (100 game loops)
@@ -64,6 +140,9 @@ function draw() {
 
     // 1. Draw Score
     drawScore(ctx, playerScore, scoreFlashState.active);
+
+    // 1.5. Draw Poofs
+    activePoofs.forEach(poof => poof.draw(ctx));
 
     // 2. Draw Player Avatar
     ctx.fillStyle = 'purple';
@@ -110,6 +189,9 @@ function startGame() {
     gameOverlay.style.display = 'none';
     // Reset player position to center upon starting
     playerAvatar.x = canvas.width / 2 - playerAvatar.width / 2;
+
+    // Initial Poof storm
+    poofStorm(10);
 
     // Start the game loop
     requestAnimationFrame(gameLoop);
