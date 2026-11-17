@@ -63,6 +63,48 @@ class Poof {
     }
 }
 
+class SlopFace {
+    constructor(x, y, width, height) {
+        this.x = x;
+        this.y = y;
+        this.width = width;
+        this.height = height;
+        this.sadnessLevel = Math.random() * 100; // For potential future emotion logic
+    }
+
+    draw(ctx) {
+        // Draw a simple sad face rectangle as the base
+        ctx.fillStyle = '#AAAAAA'; // Gray base color
+        ctx.fillRect(this.x, this.y, this.width, this.height);
+
+        // Eyes (sad circles)
+        const eyeSize = this.height * 0.1;
+        const eyeOffset = this.width * 0.2;
+        const eyeY = this.y + this.height * 0.3;
+
+        ctx.fillStyle = 'black';
+        // Left eye
+        ctx.beginPath();
+        ctx.arc(this.x + eyeOffset, eyeY, eyeSize, 0, Math.PI * 2);
+        ctx.fill();
+        // Right eye
+        ctx.beginPath();
+        ctx.arc(this.x + this.width - eyeOffset, eyeY, eyeSize, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mouth (sad curve)
+        ctx.beginPath();
+        // Draw a simple arc for the mouth
+        ctx.arc(this.x + this.width / 2, this.y + this.height * 0.7, this.height * 0.2, 0.2 * Math.PI, 0.8 * Math.PI);
+        ctx.stroke();
+    }
+
+    update() {
+        // SlopFace does not expire automatically
+        return false;
+    }
+}
+
 function poofStorm(count) {
     for (let i = 0; i < count; i++) {
         // Spawn at random places on the screen, ensuring they are visible
@@ -190,8 +232,31 @@ function startGame() {
     // Reset player position to center upon starting
     playerAvatar.x = canvas.width / 2 - playerAvatar.width / 2;
 
+    // --- SlopBox/SlopFace Spawning ---
+    // Define SlopBox boundaries (5% margin top/sides)
+    const slopBoxWidth = canvas.width * 0.9;
+    const slopBoxHeight = canvas.height * 0.5 - (canvas.height * 0.05); // 50% height minus top gutter
+    const slopBoxXStart = canvas.width * 0.05;
+    const slopBoxYStart = canvas.height * 0.05;
+
+    // Define SlopFace dimensions (10% screen height)
+    const slopFaceHeight = canvas.height * 0.1;
+    const slopFaceWidth = canvas.width * 0.15; // Proportional width
+
+    // Spawn 3 SlopFaces randomly within SlopBox
+    for (let i = 0; i < 3; i++) {
+        const randomX = slopBoxXStart + Math.random() * slopBoxWidth;
+        // Random Y within the height limits of the SlopBox, centered vertically on the face
+        const randomY = slopBoxYStart + Math.random() * slopBoxHeight - (slopFaceHeight / 2);
+
+        const newSlopFace = new SlopFace(randomX, randomY, slopFaceWidth, slopFaceHeight);
+        activePoofs.push(newSlopFace);
+    }
+    // -----------------------------------
+
     // Initial Poof storm
     poofStorm(10);
+
 
     // Start the game loop
     requestAnimationFrame(gameLoop);

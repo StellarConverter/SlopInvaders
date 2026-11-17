@@ -1,0 +1,5 @@
+# Slop Invaders
+# Ignore generated files and dependencies
+/dist
+/node_modules
+/prompt-history
