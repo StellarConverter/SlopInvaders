@@ -7,8 +7,8 @@ let playerAvatar = {
     width: 0,
     height: 0,
 };
-let isCooldownActive = false;
-const COOLDOWN_DURATION = 1000; // 1000 milliseconds
+let playerScore = 0;
+let scoreFlashState = { active: false, timer: 0 };
 
 // --- DOM ELEMENTS & SETUP ---
 const gameOverlay = document.getElementById('gameOverlay');
@@ -43,6 +43,18 @@ function update() {
     // Update avatar's X position, constraining it within canvas bounds
     playerAvatar.x = Math.min(Math.max(mouseX - playerAvatar.width / 2, 0), canvas.width - playerAvatar.width);
 
+    // --- NEW: SCORE UPDATE PLACEHOLDER ---
+    // In a real game, this would be triggered when an enemy is hit.
+    // For testing the flash, let's simulate a score change every 2 seconds (100 game loops)
+    // NOTE: This placeholder is for demonstration only.
+    if (gameState === 'running' && Math.floor(Date.now() / 2000) % 2 === 0 && Date.now() % 2000 < 50) {
+        if (playerScore < 100) { // Prevent overflow in dummy test
+            playerScore++;
+            // Trigger flash on score change
+            scoreFlashState.active = true;
+            scoreFlashState.timer = 0;
+        }
+    }
     // Other updates (e.g., enemy movement) would go here
 }
 
@@ -50,17 +62,31 @@ function draw() {
     // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Draw Player Avatar
+    // 1. Draw Score
+    drawScore(ctx, playerScore, scoreFlashState.active);
+
+    // 2. Draw Player Avatar
     ctx.fillStyle = 'purple';
     ctx.fillRect(playerAvatar.x, playerAvatar.y - playerAvatar.height, playerAvatar.width, playerAvatar.height);
 
-    // Draw UI elements if stopped
+    // 3. Draw UI elements if stopped
     if (gameState === 'stopped') {
         gameOverlay.style.display = 'flex';
         // Display instructions if needed, but we rely on the starting state for this
     } else {
         gameOverlay.style.display = 'none';
     }
+}
+
+function drawScore(context, score, isFlashing) {
+    // Determine color: orange when flashing, white otherwise
+    const color = isFlashing ? 'orange' : 'white';
+
+    context.fillStyle = color;
+    context.font = '30px sans-serif'; // Basic font
+
+    // Draw score at top-left (e.g., 16px padding)
+    context.fillText(`Score: ${score}`, 16, 30);
 }
 
 function gameLoop() {
