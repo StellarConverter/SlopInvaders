@@ -202,14 +202,19 @@ function update() {
     // NOTE: This placeholder is for demonstration only.
     if (gameState === 'running' && Math.floor(Date.now() / 2000) % 2 === 0 && Date.now() % 2000 < 50) {
         if (playerScore < 100) { // Prevent overflow in dummy test
-            playerScore++;
-            // Trigger flash on score change
-            scoreFlashState.active = true;
-            scoreFlashState.timer = 0;
+            updateScore(1);
         }
     }
     // Other updates (e.g., enemy movement) would go here
 }
+
+function updateScore(points) {
+    playerScore += points;
+    scoreFlashState.active = true;
+    scoreFlashState.timer = 0;
+    console.log(`Score updated: +${points}. New score: ${playerScore}`);
+}
+
 
 function draw() {
     // Clear canvas
