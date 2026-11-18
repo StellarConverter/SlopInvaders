@@ -1,3 +1,4 @@
+// Slop Invaders Logic
 const POOF_WORDS = ["Poof!", "Bam!", "Pow!", "Boom!", "Arrgh", "Blah!", "Foo!"];
 
 class Poof {
@@ -104,6 +105,37 @@ class SlopFace {
         return false;
     }
 }
+class Bullet {
+    constructor(x, y, vx, vy) {
+        this.x = x;
+        this.y = y;
+        this.vx = vx;
+        this.vy = vy;
+        this.radius = 4;
+        this.color = 'cyan';
+    }
+
+    update() {
+        // Update position based on velocity
+        this.x += this.vx;
+        this.y += this.vy;
+
+        // Check if bullet is outside canvas boundaries (deallocate if outside)
+        if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+            return true; // Signal to be deleted
+        }
+        return false; // Not expired
+    }
+
+    draw(ctx) {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+    }
+}
+
+let activeBullets = [];
 
 function poofStorm(count) {
     for (let i = 0; i < count; i++) {
@@ -160,6 +192,8 @@ function update() {
 
     // Update Poofs: remove expired ones
     activePoofs = activePoofs.filter(poof => !poof.update());
+    // Update Bullets: remove expired ones
+    activeBullets = activeBullets.filter(bullet => !bullet.update());
 
     // --- NEW: SCORE UPDATE PLACEHOLDER ---
     // In a real game, this would be triggered when an enemy is hit.
@@ -185,6 +219,8 @@ function draw() {
 
     // 1.5. Draw Poofs
     activePoofs.forEach(poof => poof.draw(ctx));
+    // Draw Bullets
+    activeBullets.forEach(bullet => bullet.draw(ctx));
 
     // 2. Draw Player Avatar
     ctx.fillStyle = 'purple';
@@ -305,6 +341,14 @@ document.addEventListener('DOMContentLoaded', () => {
     startButton.addEventListener('click', startGame);
     canvas.addEventListener('mousemove', handleMouseMove);
     canvas.addEventListener('click', handleMouseClick);
+    // Window click handler for spawning bullets
+    window.addEventListener('click', (event) => {
+        if (gameState === 'running' && !isCooldownActive) {
+            // Spawn bullet from the top center of player avatar
+            const bullet = new Bullet(playerAvatar.x + playerAvatar.width / 2, playerAvatar.y - playerAvatar.height, 0, -10);
+            activeBullets.push(bullet);
+        }
+    });
 
     // Initial draw to show stopped state
     draw();
