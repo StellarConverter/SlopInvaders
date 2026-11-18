@@ -1,5 +1,6 @@
 // Slop Invaders Logic
 const POOF_WORDS = ["Poof!", "Bam!", "Pow!", "Boom!", "Arrgh", "Blah!", "Foo!"];
+const COOLDOWN_DURATION = 1000;
 
 class Poof {
     constructor(x, y) {
@@ -290,6 +291,13 @@ function startGame() {
     }
     // -----------------------------------
 
+    //start the click cooldown
+    isCooldownActive = true;
+        setTimeout(() => {
+            isCooldownActive = false;
+            console.log("Cooldown ended.");
+        }, COOLDOWN_DURATION);
+
     // Initial Poof storm
     poofStorm(10);
 
@@ -317,21 +325,6 @@ function handleMouseMove(event) {
     }
 }
 
-function handleMouseClick(event) {
-    if (gameState === 'running' && !isCooldownActive) {
-        // Stop game logic
-        stopGame();
-
-        // Implement 1000ms input suppression/cooldown
-        setTimeout(() => {
-            isCooldownActive = false;
-            console.log("Cooldown ended.");
-        }, COOLDOWN_DURATION);
-    } else if (gameState === 'stopped') {
-        // Handle starting the game via button or click (if button is hidden)
-        // For now, we rely on the start button, but click on canvas should probably only stop.
-    }
-}
 
 // --- INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', () => {
@@ -340,7 +333,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Event listeners
     startButton.addEventListener('click', startGame);
     canvas.addEventListener('mousemove', handleMouseMove);
-    canvas.addEventListener('click', handleMouseClick);
     // Window click handler for spawning bullets
     window.addEventListener('click', (event) => {
         if (gameState === 'running' && !isCooldownActive) {
