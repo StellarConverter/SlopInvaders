@@ -6,8 +6,8 @@ The app is a Javascript app - style will be in style.css, html in index.html and
 Key objects:
 * The game can be in two modes - started or stopped.
 *  PlayerAvatar is controlled by the player with the mouse.
-* SlopFace objects appear in the main canvas but at this time don't do anything
-
+* SlopFace objects appear in the main canvas
+* Mouse clicks cause Bullets to be created above the PlayerAvatar, these bullets travel upward
 
 Common tests:
 * When the app starts, clicking the Start button will start the game.
