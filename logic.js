@@ -184,12 +184,50 @@ function handleAllSlopFacesDestroyed() {
 
 let gameState = 'stopped';
 let canvas, ctx;
-let playerAvatar = {
-    x: 0, // Will be calculated based on mouse X
-    y: 0, // Will be calculated based on bottom 10%
-    width: 0,
-    height: 0,
-};
+class PlayerAvatar {
+    constructor() {
+        this.x = 0;
+        this.y = 0;
+        this.width = 0;
+        this.height = 0;
+        this.alive = true;
+    }
+
+    update(mouseX) {
+        if (!this.alive) return;
+
+        // Update avatar's X position, constraining it within canvas bounds
+        this.x = Math.min(Math.max(mouseX - this.width / 2, 0), canvas.width - this.width);
+    }
+
+    draw(ctx) {
+        if (!this.alive) return;
+        // Draw player avatar (purple rectangle)
+        ctx.fillStyle = 'purple';
+        ctx.fillRect(this.x, this.y - this.height, this.width, this.height);
+    }
+    collisionCheck(bullet) {
+        // Check if bullet center (bullet.x, bullet.y) is within the PlayerAvatar's rectangle
+        // The player's Y is at the bottom (this.y), height goes up.
+        return (
+            bullet.x >= this.x &&
+            bullet.x <= this.x + this.width &&
+            bullet.y >= this.y - this.height &&
+            bullet.y <= this.y
+        );
+    }
+    // Explode method
+    explode() {
+        if (this.alive) {
+            // Goal 4: Spawn a Poof at the player's location (centered)
+            const newPoof = new Poof(this.x + this.width / 2, this.y - this.height / 2);
+            activePoofs.push(newPoof);
+            // Goal 4: Set 'alive' to false
+            this.alive = false;
+        }
+    }
+}
+let playerAvatar = new PlayerAvatar();
 let playerScore = 0;
 let scoreFlashState = { active: false, timer: 0 };
 let activePoofs = [];
@@ -204,7 +242,6 @@ function setupCanvas() {
     canvas = document.getElementById('gameCanvas');
     ctx = canvas.getContext('2d');
 
-    // Set canvas dimensions to match window size
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 }
@@ -212,7 +249,7 @@ function setupCanvas() {
 function resizeCanvas() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    // Recalculate avatar dimensions upon resize
+    // Recalculate avatar dimensions and position using the class properties
     playerAvatar.width = canvas.width * 0.05;
     playerAvatar.height = canvas.width * 0.1; // Relative sizing based on screen width
     playerAvatar.y = canvas.height * 0.9; // Bottom 10%
@@ -229,6 +266,23 @@ function checkCollisions() {
             if (slopFace.checkBulletCollision(bullet)) {
                 // Collision occurred, call the existing hit function
                 bulletHitSlopFace(bullet, slopFace);
+             }
+            // Goal 5: Check collision using the PlayerAvatar class method
+            if (playerAvatar.collisionCheck(bullet)) {
+                // Collision occurred.
+                // 1. Trigger the avatar explosion
+                playerAvatar.explode();
+                // 2. Remove the bullet and handle the collision effect
+                activeBullets = activeBullets.filter(b => b !== bullet);
+
+
+                // Goal 5: Trigger the 2-second loop delay before stopping the game
+                // This stops all subsequent game loops and waits for the delay.
+                // We set gameState to 'dead' and use a setTimeout to set it back to 'stopped'
+                gameState = 'dead';
+                setTimeout(() => {
+                    stopGame();
+                }, 2000);
             }
         });
     });
@@ -238,8 +292,8 @@ function updateEverything() {
     // Get mouse position relative to the canvas
     const mouseX = mousePos ? mousePos.x : canvas.width / 2;
 
-    // Update avatar's X position, constraining it within canvas bounds
-    playerAvatar.x = Math.min(Math.max(mouseX - playerAvatar.width / 2, 0), canvas.width - playerAvatar.width);
+    // Update avatar's state using the class method
+    playerAvatar.update(mouseX);
 
     // Update Poofs: remove expired ones
     activePoofs = activePoofs.filter(poof => !poof.update());
