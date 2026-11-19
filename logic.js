@@ -105,15 +105,27 @@ class SlopFace {
         // SlopFace does not expire automatically
         return false;
     }
+
+    // Check if a bullet is inside this SlopFace's rectangle
+    checkBulletCollision(bullet) {
+        // Check if bullet center (bullet.x, bullet.y) is within the rectangle
+        return (
+            bullet.x >= this.x &&
+            bullet.x <= this.x + this.width &&
+            bullet.y >= this.y &&
+            bullet.y <= this.y + this.height
+        );
+    }
 }
 class Bullet {
-    constructor(x, y, vx, vy) {
+    constructor(x, y, vx, vy, owner) {
         this.x = x;
         this.y = y;
         this.vx = vx;
         this.vy = vy;
         this.radius = 4;
         this.color = 'cyan';
+        this.owner = owner;
     }
 
     update() {
@@ -157,6 +169,7 @@ let playerAvatar = {
 let playerScore = 0;
 let scoreFlashState = { active: false, timer: 0 };
 let activePoofs = [];
+let activeSlopFaces = [];
 
 // --- DOM ELEMENTS & SETUP ---
 const gameOverlay = document.getElementById('gameOverlay');
@@ -183,7 +196,20 @@ function resizeCanvas() {
 
 // --- GAME LOGIC FUNCTIONS ---
 
-function update() {
+function checkCollisions() {
+    // Iterate over all SlopFaces
+    activeSlopFaces.forEach(slopFace => {
+        // Iterate over all player-owned bullets
+        activeBullets.filter(bullet => bullet.owner === 'player').forEach(bullet => {
+            // Check for collision
+            if (slopFace.checkBulletCollision(bullet)) {
+                // Collision occurred, call the existing hit function
+                bulletHitSlopFace(bullet, slopFace);
+            }
+        });
+    });
+}
+function updateEverything() {
     // 1. Update Player Position (Mouse Tracking)
     // Get mouse position relative to the canvas
     const mouseX = mousePos ? mousePos.x : canvas.width / 2;
@@ -193,19 +219,15 @@ function update() {
 
     // Update Poofs: remove expired ones
     activePoofs = activePoofs.filter(poof => !poof.update());
+
+
     // Update Bullets: remove expired ones
     activeBullets = activeBullets.filter(bullet => !bullet.update());
 
-    // --- NEW: SCORE UPDATE PLACEHOLDER ---
-    // In a real game, this would be triggered when an enemy is hit.
-    // For testing the flash, let's simulate a score change every 2 seconds (100 game loops)
-    // NOTE: This placeholder is for demonstration only.
-    if (gameState === 'running' && Math.floor(Date.now() / 2000) % 2 === 0 && Date.now() % 2000 < 50) {
-        if (playerScore < 100) { // Prevent overflow in dummy test
-            updateScore(1);
-        }
-    }
+
+    
     // Other updates (e.g., enemy movement) would go here
+    checkCollisions();
 }
 
 function updateScore(points) {
@@ -216,7 +238,7 @@ function updateScore(points) {
 }
 
 
-function draw() {
+function drawEverything() {
     // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -252,10 +274,14 @@ function drawScore(context, score, isFlashing) {
     context.fillText(`Score: ${score}`, 16, 30);
 }
 
+function bulletHitSlopFace(bullet, slopFace) {
+    console.log("SlopFace hit");
+}
+
 function gameLoop() {
     if (gameState === 'running') {
-        update();
-        draw();
+        updateEverything();
+        drawEverything();
         requestAnimationFrame(gameLoop);
     } else {
         // Still draw the stopped state, even if gameLoop isn't technically running the 'update' cycle
@@ -293,6 +319,7 @@ function startGame() {
 
         const newSlopFace = new SlopFace(randomX, randomY, slopFaceWidth, slopFaceHeight);
         activePoofs.push(newSlopFace);
+        activeSlopFaces.push(newSlopFace);
     }
     // -----------------------------------
 
@@ -342,11 +369,11 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('click', (event) => {
         if (gameState === 'running' && !isCooldownActive) {
             // Spawn bullet from the top center of player avatar
-            const bullet = new Bullet(playerAvatar.x + playerAvatar.width / 2, playerAvatar.y - playerAvatar.height, 0, -10);
+            const bullet = new Bullet(playerAvatar.x + playerAvatar.width / 2, playerAvatar.y - playerAvatar.height, 0, -10, 'player');
             activeBullets.push(bullet);
         }
     });
 
     // Initial draw to show stopped state
-    draw();
+    drawEverything();
 });
