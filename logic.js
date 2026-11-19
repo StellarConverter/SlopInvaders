@@ -82,7 +82,7 @@ class SlopFace {
         // Eyes (sad circles)
         const eyeSize = this.height * 0.1;
         const eyeOffset = this.width * 0.2;
-        const eyeY = this.y + this.height * 0.3;
+        const eyeY = this.y + this.height * 0.3 + Math.random() * 5;
 
         ctx.fillStyle = 'black';
         // Left eye
@@ -158,6 +158,30 @@ function poofStorm(count) {
         activePoofs.push(new Poof(x, y));
     }
 }
+
+function handleAllSlopFacesDestroyed() {
+    console.log("All SlopFaces destroyed. Spawning Poof Storm and new SlopFaces.");
+
+    // Goal 2: Spawn 25 Poof objects in random locations
+    poofStorm(25);
+
+    // Goal 2: Create three new SlopFace objects
+    const slopBoxWidth = canvas.width * 0.9;
+    const slopBoxHeight = canvas.height * 0.5 - (canvas.height * 0.05);
+    const slopBoxXStart = canvas.width * 0.05;
+    const slopBoxYStart = canvas.height * 0.05;
+    const slopFaceHeight = canvas.height * 0.1;
+    const slopFaceWidth = canvas.width * 0.15;
+
+    for (let i = 0; i < 3; i++) {
+        const randomX = slopBoxXStart + Math.random() * slopBoxWidth;
+        const randomY = slopBoxYStart + Math.random() * slopBoxHeight - (slopFaceHeight / 2);
+
+        const newSlopFace = new SlopFace(randomX, randomY, slopFaceWidth, slopFaceHeight);
+        activeSlopFaces.push(newSlopFace);
+    }
+}
+
 let gameState = 'stopped';
 let canvas, ctx;
 let playerAvatar = {
@@ -228,6 +252,10 @@ function updateEverything() {
     
     // Other updates (e.g., enemy movement) would go here
     checkCollisions();
+    // Goal 3: Check if activeSlopFaces is empty and handle respawn
+    if (activeSlopFaces.length === 0) {
+        handleAllSlopFacesDestroyed();
+    }
 }
 
 function updateScore(points) {
@@ -244,6 +272,9 @@ function drawEverything() {
 
     // 1. Draw Score
     drawScore(ctx, playerScore, scoreFlashState.active);
+
+    //Draw SlopFaces
+    activeSlopFaces.forEach(face => face.draw(ctx));
 
     // 1.5. Draw Poofs
     activePoofs.forEach(poof => poof.draw(ctx));
@@ -276,6 +307,25 @@ function drawScore(context, score, isFlashing) {
 
 function bulletHitSlopFace(bullet, slopFace) {
     console.log("SlopFace hit");
+
+    // Goal 1: Create a Poof object and add it
+    const newPoof = new Poof(bullet.x, bullet.y);
+    activePoofs.push(newPoof);
+
+    // Goal 1: Deallocate the slopFace and bullet
+    // Note: Deallocation relies on finding the object in the global array references.
+    const bulletIndex = activeBullets.findIndex(b => b === bullet);
+    if (bulletIndex > -1) {
+        activeBullets.splice(bulletIndex, 1);
+    }
+
+    const slopFaceIndex = activeSlopFaces.findIndex(sf => sf === slopFace);
+    if (slopFaceIndex > -1) {
+        activeSlopFaces.splice(slopFaceIndex, 1);
+    }
+
+    // Goal 1: Increment the score by 10 points
+    updateScore(10);
 }
 
 function gameLoop() {
@@ -285,7 +335,7 @@ function gameLoop() {
         requestAnimationFrame(gameLoop);
     } else {
         // Still draw the stopped state, even if gameLoop isn't technically running the 'update' cycle
-        draw();
+        drawEverything();
     }
 }
 
@@ -318,7 +368,6 @@ function startGame() {
         const randomY = slopBoxYStart + Math.random() * slopBoxHeight - (slopFaceHeight / 2);
 
         const newSlopFace = new SlopFace(randomX, randomY, slopFaceWidth, slopFaceHeight);
-        activePoofs.push(newSlopFace);
         activeSlopFaces.push(newSlopFace);
     }
     // -----------------------------------
