@@ -116,14 +116,15 @@ class SlopFace {
             bullet.y <= this.y + this.height
         );
     }
-}
+
     spawnBullet() {
         // Spawn a bullet from the center of the SlopFace object
         // This implements the refactoring goal: moving bullet spawning into the SlopFace class
         const bullet = new Bullet(this.x + this.width / 2, this.y + this.height / 2,
-                                   (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, this);
+                                   (Math.random() - 0.5) * 2, 2 + (Math.random() * 2), this);
         activeBullets.push(bullet);
     }
+}
 
 class SlopBox {
     constructor(canvas) {
