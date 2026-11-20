@@ -72,6 +72,7 @@ class SlopFace {
         this.width = width;
         this.height = height;
         this.sadnessLevel = Math.random() * 100; // For potential future emotion logic
+        this.spawnTimer = Math.floor(Math.random() * 4001) + 4000;
     }
 
     draw(ctx) {
@@ -102,8 +103,16 @@ class SlopFace {
     }
 
     update() {
-        // SlopFace does not expire automatically
-        return false;
+        // Countdown the spawn timer
+        this.spawnTimer -= 50; // Game loop runs every 50ms
+        if (this.spawnTimer <= 0) {
+            // Timer elapsed: spawn bullet and reset timer
+            this.spawnBullet();
+            // Reset timer to a new random value (4000ms to 8000ms)
+            this.spawnTimer = Math.floor(Math.random() * 4001) + 4000;
+            return false; // Not expired/removed
+        }
+        return false; // Not expired/removed
     }
 
     // Check if a bullet is inside this SlopFace's rectangle
@@ -319,7 +328,7 @@ function updateEverything() {
     // Update Bullets: remove expired ones
     activeBullets = activeBullets.filter(bullet => !bullet.update());
 
-
+    activeSlopFaces = activeSlopFaces.filter(rec => !rec.update());
     
     // Other updates (e.g., enemy movement) would go here
     checkCollisions();
