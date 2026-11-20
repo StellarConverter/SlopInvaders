@@ -117,6 +117,14 @@ class SlopFace {
         );
     }
 }
+class SlopBox {
+    constructor(canvas) {
+        this.width = canvas.width * 0.9;
+        this.height = canvas.height * 0.5 - (canvas.height * 0.05);
+        this.xStart = canvas.width * 0.05;
+        this.yStart = canvas.height * 0.05;
+    }
+}
 class Bullet {
     constructor(x, y, vx, vy, owner) {
         this.x = x;
@@ -405,11 +413,8 @@ function startGame() {
     playerAvatar.x = canvas.width / 2 - playerAvatar.width / 2;
 
     // --- SlopBox/SlopFace Spawning ---
-    // Define SlopBox boundaries (5% margin top/sides)
-    const slopBoxWidth = canvas.width * 0.9;
-    const slopBoxHeight = canvas.height * 0.5 - (canvas.height * 0.05); // 50% height minus top gutter
-    const slopBoxXStart = canvas.width * 0.05;
-    const slopBoxYStart = canvas.height * 0.05;
+    // Define SlopBox boundaries and instantiate the class
+    const slopBox = new SlopBox(canvas);
 
     // Define SlopFace dimensions (10% screen height)
     const slopFaceHeight = canvas.height * 0.1;
@@ -417,9 +422,9 @@ function startGame() {
 
     // Spawn 3 SlopFaces randomly within SlopBox
     for (let i = 0; i < 3; i++) {
-        const randomX = slopBoxXStart + Math.random() * slopBoxWidth;
+        const randomX = slopBox.xStart + Math.random() * slopBox.width;
         // Random Y within the height limits of the SlopBox, centered vertically on the face
-        const randomY = slopBoxYStart + Math.random() * slopBoxHeight - (slopFaceHeight / 2);
+        const randomY = slopBox.yStart + Math.random() * slopBox.height - (slopFaceHeight / 2);
 
         const newSlopFace = new SlopFace(randomX, randomY, slopFaceWidth, slopFaceHeight);
         activeSlopFaces.push(newSlopFace);
