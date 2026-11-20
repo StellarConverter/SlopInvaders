@@ -1,15 +1,20 @@
 This project is called Slop Invaders.  It is maintained in the Git repository "SlopInvaders", which has alraedy been created.
-The app is a Javascript app - style will be in style.css, html in index.html and Javacsript logic in logic.js
-* The app is a game.  There is only one screen.  The UI is dominated by a single canvas.
-* The "game loop" manage game objects.  This game loop will run every 50 milliseconds.
+The app is a Javascript app.  The app is a game.  There is only one screen.  The UI is dominated by a single canvas.
 
-Key objects:
-* The game can be in two modes - started or stopped.
-*  PlayerAvatar is controlled by the player with the mouse.
-* SlopFace objects appear in the main canvas
-* Mouse clicks cause Bullets to be created above the PlayerAvatar, these bullets travel upward
+Key facts:
+* index.html is the HTML wrapper page.  Run this file in a browser to run the app.
+* logic.js contains all game logic
+* style.css contains a few style elements, but can be largely ignored.
+* When the app launches the game is in "stopped" mode.  WHen the user clicks the Start button the game starts.
+* The main loop is "gameLoop()" which runs continually until the game is stopped.
 
-Common tests:
+Classes:
+Bullet: a projectile
+PlayerAvatar: The player's avatar in the game.  It lives at the bottom of the screen and is controlled by the players mouse.  The player can launch Bullets from the PlayerAvatar
+SlopFace: The Player's enemy.  Several SlopFace objects appear in the canvas.  A SlopFace can be hit by Bullets.
+Poof: a transitory visual effect, does not interact with other objects
+
+Common tests - 
+* When the app starts there should be no Javascript errors.
 * When the app starts, clicking the Start button will start the game.
 * When the mouse moves it will move the PlayerAvatar
-
