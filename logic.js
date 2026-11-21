@@ -283,6 +283,17 @@ function resizeCanvas() {
 
 // --- GAME LOGIC FUNCTIONS ---
 
+function playerDiedDoEndgame() {
+                // Goal 5: Trigger the 2-second loop delay before stopping the game
+                // This stops all subsequent game loops and waits for the delay.
+                // We set gameState to 'dead' and use a setTimeout to set it back to 'stopped'
+                gameState = 'dead';
+                setTimeout(() => {
+                    stopGame();
+                }, 2000);
+
+}
+
 function checkCollisions() {
     // Iterate over all SlopFaces
     activeSlopFaces.forEach(slopFace => {
@@ -293,22 +304,14 @@ function checkCollisions() {
                 // Collision occurred, call the existing hit function
                 bulletHitSlopFace(bullet, slopFace);
              }
+        });
+        activeBullets.filter(bullet => bullet.owner !== 'player').forEach(bullet => {
             // Goal 5: Check collision using the PlayerAvatar class method
             if (playerAvatar.collisionCheck(bullet)) {
                 // Collision occurred.
                 // 1. Trigger the avatar explosion
                 playerAvatar.explode();
-                // 2. Remove the bullet and handle the collision effect
-                activeBullets = activeBullets.filter(b => b !== bullet);
-
-
-                // Goal 5: Trigger the 2-second loop delay before stopping the game
-                // This stops all subsequent game loops and waits for the delay.
-                // We set gameState to 'dead' and use a setTimeout to set it back to 'stopped'
-                gameState = 'dead';
-                setTimeout(() => {
-                    stopGame();
-                }, 2000);
+                playerDiedDoEndgame();
             }
         });
     });
