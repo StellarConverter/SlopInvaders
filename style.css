@@ -50,9 +50,15 @@ body {
     background-color: #45a049;
 }
 
-/* Base style for PlayerAvatar (will be drawn by JS, but good to have a CSS definition if we decide to render it purely in CSS or use classes) */
-/* Since it's a canvas game, we mostly define its appearance via canvas drawing calls in logic.js, but we'll keep this general style. */
-/* If drawing pure HTML divs, we would use this. For canvas, we rely on the code below. */
+.game-logo {
+    max-width: 200px;
+    height: auto;
+    margin-bottom: 20px;
+}
+
+.game-title {
+    margin-bottom: 10px;
+}
 .player-avatar-style {
     background-color: purple;
 }
