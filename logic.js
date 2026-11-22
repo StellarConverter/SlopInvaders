@@ -1,6 +1,7 @@
 // Slop Invaders Logic
 const POOF_WORDS = ["Poof!", "Bam!", "Pow!", "Boom!", "Arrgh", "Blah!", "Foo!"];
 const COOLDOWN_DURATION = 1000;
+const POOF_GRAVITY = 0.2;
 
 class Poof {
     constructor(x, y) {
@@ -18,12 +19,12 @@ class Poof {
         for (let i = 0; i < 20; i++) {
             // Create a dot with random initial spread velocity
             const angle = Math.random() * Math.PI * 2;
-            const speed = Math.random() * 0.5 + 0.5;
+            const speed = Math.random() * 0.9 + 0.5;
             this.dots.push({
                 x: this.x + Math.cos(angle) * (Math.random() * this.size * 1.5),
                 y: this.y + Math.sin(angle) * (Math.random() * this.size * 1.5),
                 vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed,
+                vy: Math.sin(angle) * speed - 5,
                 radius: Math.random() * 3 + 1,
                 color: `hsl(${Math.random() * 360}, 100%, 60%)`
             });
@@ -39,6 +40,8 @@ class Poof {
 
         // Update dot positions (slow spread)
         this.dots.forEach(dot => {
+            // Apply gravity
+            dot.vy += POOF_GRAVITY;
             // Movement is scaled down to ensure slow spread
             dot.x += dot.vx * 0.2;
             dot.y += dot.vy * 0.2;
@@ -49,11 +52,19 @@ class Poof {
     draw(ctx) {
         // 1. Draw dots
         this.dots.forEach(dot => {
+            // Calculate fade factor: 1.0 at start, 0.0 at end
+            const timeElapsed = Date.now() - this.creationTime;
+            const remainingRatio = Math.max(0, (this.lifespan - timeElapsed) / this.lifespan);
+            let alpha = remainingRatio;
+
             ctx.beginPath();
             ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
             ctx.fillStyle = dot.color;
+            ctx.globalAlpha = alpha;
             ctx.fill();
         });
+        ctx.globalAlpha = 1.0; // Reset global alpha
+
 
         // 2. Draw word at the center
         ctx.font = `${this.size}px sans-serif`;
@@ -286,9 +297,11 @@ function resizeCanvas() {
 function playerDiedDoEndgame() {
                 // Goal 5: Trigger the 2-second loop delay before stopping the game
                 // This stops all subsequent game loops and waits for the delay.
-                // We set gameState to 'dead' and use a setTimeout to set it back to 'stopped'
-                gameState = 'dead';
+                // Clear active game elements and stop the game after 2 seconds
                 setTimeout(() => {
+                    activeBullets = [];
+                    activeSlopFaces = [];
+                    activePoofs = [];
                     stopGame();
                 }, 2000);
 
@@ -432,7 +445,7 @@ function startGame() {
     gameOverlay.style.display = 'none';
     // Reset player position to center upon starting
     playerAvatar.x = canvas.width / 2 - playerAvatar.width / 2;
-
+    playerAvatar.alive = true;
     // --- SlopBox/SlopFace Spawning ---
     // Define SlopBox boundaries and instantiate the class
     const slopBox = new SlopBox(canvas);
