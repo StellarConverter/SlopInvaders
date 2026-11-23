@@ -269,6 +269,8 @@ let playerScore = 0;
 let scoreFlashState = { active: false, timer: 0 };
 let activePoofs = [];
 let activeSlopFaces = [];
+let logoImage = new Image(); // Logo state management
+
 
 // --- DOM ELEMENTS & SETUP ---
 const gameOverlay = document.getElementById('gameOverlay');
@@ -366,8 +368,28 @@ function drawEverything() {
     // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // 1. Draw Score
-    drawScore(ctx, playerScore, scoreFlashState.active);
+    // Draw background logo if stopped and loaded
+    if (gameState === 'stopped' && logoImage.complete && logoImage.naturalWidth > 0) {
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const imgWidth = logoImage.naturalWidth;
+        const imgHeight = logoImage.naturalHeight;
+
+        // Calculate scale factor to fit while maintaining aspect ratio
+        const scaleFactor = Math.min(canvasWidth / imgWidth, canvasHeight / imgHeight);
+
+        // Calculate scaled dimensions
+        const scaledWidth = imgWidth * scaleFactor;
+        const scaledHeight = imgHeight * scaleFactor;
+
+        // Apply opacity (25%)
+        ctx.globalAlpha = 0.25;
+        // Draw image, centered on the canvas
+        const offsetX = (canvasWidth - scaledWidth) / 2;
+        const offsetY = (canvasHeight - scaledHeight) / 2;
+        ctx.drawImage(logoImage, offsetX, offsetY, scaledWidth, scaledHeight);
+        ctx.globalAlpha = 1.0; // Reset alpha
+    }
 
     //Draw SlopFaces
     activeSlopFaces.forEach(face => face.draw(ctx));
@@ -502,6 +524,16 @@ function handleMouseMove(event) {
 
 // --- INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', () => {
+
+    // Load the background logo for the stopped state
+    logoImage.onload = () => {
+        console.log("Logo loaded successfully.");
+    };
+    logoImage.onerror = () => {
+        console.error("Failed to load logo image.");
+    };
+    logoImage.src = 'res/img/logo/logo2.png'; // Using relative path from project root
+
     setupCanvas();
 
     // Event listeners
