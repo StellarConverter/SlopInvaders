@@ -383,10 +383,27 @@ function drawEverything() {
 
     // 3. Draw UI elements if stopped
     if (gameState === 'stopped') {
-        gameOverlay.style.display = 'flex';
-        // Display instructions if needed, but we rely on the starting state for this
-    } else {
-        gameOverlay.style.display = 'none';
+        // Canvas drawing for the logo/overlay is now handled by drawing directly onto ctx
+        // Placeholder for logo
+        ctx.fillStyle = 'white'; // Assuming a white logo
+        ctx.font = 'bold 60px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText("SLOP", canvas.width / 2, canvas.height / 4); // Placeholder text for logo
+
+        // Title
+        ctx.font = 'bold 50px sans-serif';
+        ctx.fillText("Invaders", canvas.width / 2, canvas.height / 4 + 70);
+
+        // Instructions
+        ctx.font = '24px sans-serif';
+        ctx.fillText("Move the mouse across the screen. Click the canvas to stop the game!", canvas.width / 2, canvas.height * 0.75);
+
+        // Start Button Placeholder (can be drawn as a box)
+        ctx.fillStyle = '#4CAF50';
+        ctx.fillRect(canvas.width / 2 - 100, canvas.height * 0.8, 200, 50);
+        ctx.fillStyle = 'white';
+        ctx.font = '24px sans-serif';
+        ctx.fillText("Start Game", canvas.width / 2, canvas.height * 0.8 + 30);
     }
 }
 
