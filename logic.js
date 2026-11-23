@@ -382,14 +382,16 @@ function drawEverything() {
         const scaledWidth = imgWidth * scaleFactor;
         const scaledHeight = imgHeight * scaleFactor;
 
-        // Apply opacity (25%)
-        ctx.globalAlpha = 0.25;
+        // Apply opacity
+        ctx.globalAlpha = 0.9;
         // Draw image, centered on the canvas
         const offsetX = (canvasWidth - scaledWidth) / 2;
         const offsetY = (canvasHeight - scaledHeight) / 2;
         ctx.drawImage(logoImage, offsetX, offsetY, scaledWidth, scaledHeight);
         ctx.globalAlpha = 1.0; // Reset alpha
     }
+
+    drawScore(ctx, playerScore, scoreFlashState.active);
 
     //Draw SlopFaces
     activeSlopFaces.forEach(face => face.draw(ctx));
