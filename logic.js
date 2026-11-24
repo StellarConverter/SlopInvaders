@@ -239,9 +239,8 @@ class PlayerAvatar {
 
     draw(ctx) {
         if (!this.alive) return;
-        // Draw player avatar (purple rectangle)
-        ctx.fillStyle = 'purple';
-        ctx.fillRect(this.x, this.y - this.height, this.width, this.height);
+        // Draw player avatar image
+        ctx.drawImage(playerImage, this.x, this.y - this.height, this.width, this.height);
     }
     collisionCheck(bullet) {
         // Check if bullet center (bullet.x, bullet.y) is within the PlayerAvatar's rectangle
@@ -290,7 +289,8 @@ function resizeCanvas() {
     canvas.height = window.innerHeight;
     // Recalculate avatar dimensions and position using the class properties
     playerAvatar.width = canvas.width * 0.05;
-    playerAvatar.height = canvas.width * 0.1; // Relative sizing based on screen width
+    playerAvatar.height = canvas.height * 0.05; // Enforce 5% height requirement
+playerAvatar.width = 0.025 * canvas.height; // Preserve aspect ratio (based on previous 1:2 ratio: 0.05/0.1)
     playerAvatar.y = canvas.height * 0.9; // Bottom 10%
 }
 
@@ -535,6 +535,14 @@ document.addEventListener('DOMContentLoaded', () => {
         console.error("Failed to load logo image.");
     };
     logoImage.src = 'res/img/logo/logo2.png'; // Using relative path from project root
+    // Load Player Avatar image
+    playerImage.onload = () => {
+        console.log("Player image loaded successfully.");
+    };
+    playerImage.onerror = () => {
+        console.error("Failed to load player image.");
+    };
+    playerImage.src = 'res/img/player/S1.png';
 
     setupCanvas();
 
