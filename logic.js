@@ -269,6 +269,7 @@ let scoreFlashState = { active: false, timer: 0 };
 let activePoofs = [];
 let activeSlopFaces = [];
 let logoImage = new Image(); // Logo state management
+let playerImage = new Image(); 
 
 
 // --- DOM ELEMENTS & SETUP ---
@@ -288,9 +289,9 @@ function resizeCanvas() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
     // Recalculate avatar dimensions and position using the class properties
-    playerAvatar.width = canvas.width * 0.05;
-    playerAvatar.height = canvas.height * 0.05; // Enforce 5% height requirement
-playerAvatar.width = 0.025 * canvas.height; // Preserve aspect ratio (based on previous 1:2 ratio: 0.05/0.1)
+    playerAvatar.width = canvas.width * 0.1;
+    playerAvatar.height = canvas.height * 0.1;
+playerAvatar.width = 0.05 * canvas.height; // Preserve aspect ratio (based on previous 1:2 ratio: 0.05/0.1)
     playerAvatar.y = canvas.height * 0.9; // Bottom 10%
 }
 
@@ -402,8 +403,7 @@ function drawEverything() {
     activeBullets.forEach(bullet => bullet.draw(ctx));
 
     // 2. Draw Player Avatar
-    ctx.fillStyle = 'purple';
-    ctx.fillRect(playerAvatar.x, playerAvatar.y - playerAvatar.height, playerAvatar.width, playerAvatar.height);
+    playerAvatar.draw(ctx);
 
     // 3. Draw UI elements if stopped
     if (gameState === 'stopped') {
