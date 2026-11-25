@@ -87,30 +87,15 @@ class SlopFace {
     }
 
     draw(ctx) {
-        // Draw a simple sad face rectangle as the base
-        ctx.fillStyle = '#AAAAAA'; // Gray base color
-        ctx.fillRect(this.x, this.y, this.width, this.height);
-
-        // Eyes (sad circles)
-        const eyeSize = this.height * 0.1;
-        const eyeOffset = this.width * 0.2;
-        const eyeY = this.y + this.height * 0.3 + Math.random() * 5;
-
-        ctx.fillStyle = 'black';
-        // Left eye
-        ctx.beginPath();
-        ctx.arc(this.x + eyeOffset, eyeY, eyeSize, 0, Math.PI * 2);
-        ctx.fill();
-        // Right eye
-        ctx.beginPath();
-        ctx.arc(this.x + this.width - eyeOffset, eyeY, eyeSize, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Mouth (sad curve)
-        ctx.beginPath();
-        // Draw a simple arc for the mouth
-        ctx.arc(this.x + this.width / 2, this.y + this.height * 0.7, this.height * 0.2, 0.2 * Math.PI, 0.8 * Math.PI);
-        ctx.stroke();
+        // Goal 1: Draw the SlopFace image instead of manual shapes.
+        // Image drawing uses this.width and this.height to maintain size correctly.
+        if (slopFaceImage.complete && slopFaceImage.naturalWidth > 0) {
+            ctx.drawImage(slopFaceImage, this.x, this.y, this.width, this.height);
+        } else {
+            // Fallback placeholder if image hasn't loaded
+            ctx.fillStyle = '#AAAAAA'; // Gray base color
+            ctx.fillRect(this.x, this.y, this.width, this.height);
+        }
     }
 
     update() {
