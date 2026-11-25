@@ -289,9 +289,10 @@ function resizeCanvas() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
     // Recalculate avatar dimensions and position using the class properties
-    playerAvatar.width = canvas.width * 0.1;
-    playerAvatar.height = canvas.height * 0.1;
-playerAvatar.width = 0.05 * canvas.height; // Preserve aspect ratio (based on previous 1:2 ratio: 0.05/0.1)
+    // Set height to 5% of canvas height and maintain aspect ratio
+    const newHeight = canvas.height * 0.05;
+    playerAvatar.height = newHeight;
+    playerAvatar.width = newHeight;
     playerAvatar.y = canvas.height * 0.9; // Bottom 10%
 }
 
