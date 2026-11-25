@@ -255,6 +255,8 @@ let activePoofs = [];
 let activeSlopFaces = [];
 let logoImage = new Image(); // Logo state management
 let playerImage = new Image(); 
+let slopFaceImage = new Image(); 
+
 
 
 // --- DOM ELEMENTS & SETUP ---
@@ -528,6 +530,17 @@ document.addEventListener('DOMContentLoaded', () => {
         console.error("Failed to load player image.");
     };
     playerImage.src = 'res/img/player/S1.png';
+
+
+    slopFaceImage.onload = () => {
+        console.log("slopFaceImage loaded successfully.");
+    };
+    slopFaceImage.onerror = () => {
+        console.error("Failed to load slopFaceImage");
+    };
+    slopFaceImage.src = 'res/img/SlopFaces/A1.png';
+
+
 
     setupCanvas();
 
