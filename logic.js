@@ -515,8 +515,9 @@ function handleMouseMove(event) {
 document.addEventListener('DOMContentLoaded', () => {
 
     // Load the background logo for the stopped state
-    logoImage.onload = () => {\n        drawEverything();\n    }
-        console.log("Logo loaded successfully.");
+    // Load the background logo for the stopped state
+    logoImage.onload = () => {
+        drawEverything();
     };
     logoImage.onerror = () => {
         console.error("Failed to load logo image.");
