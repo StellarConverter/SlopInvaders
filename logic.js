@@ -252,6 +252,7 @@ class PlayerAvatar {
 let playerAvatar = new PlayerAvatar();
 let playerScore = 0;
 let scoreFlashState = { active: false, timer: 0 };
+let activePoofs = [];
 let waveNumber = 1;
 let activeSlopFaces = [];
 let logoImage = new Image(); // Logo state management
