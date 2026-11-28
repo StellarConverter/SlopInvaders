@@ -182,12 +182,13 @@ function poofStorm(count) {
 }
 
 function handleAllSlopFacesDestroyed() {
-    console.log("All SlopFaces destroyed. Spawning Poof Storm and new SlopFaces.");
+    waveNumber++;
+    console.log(`All SlopFaces destroyed. Spawning Poof Storm and new SlopFaces (Wave: ${waveNumber}).`);
 
     // Goal 2: Spawn 25 Poof objects in random locations
     poofStorm(25);
 
-    // Goal 2: Create three new SlopFace objects
+    // Goal 2: Create waveNumber new SlopFace objects, max 20
     const slopBoxWidth = canvas.width * 0.9;
     const slopBoxHeight = canvas.height * 0.5 - (canvas.height * 0.05);
     const slopBoxXStart = canvas.width * 0.05;
@@ -195,7 +196,7 @@ function handleAllSlopFacesDestroyed() {
     const slopFaceHeight = canvas.height * 0.1;
     const slopFaceWidth = canvas.width * 0.15;
 
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < Math.min(waveNumber, 20); i++) {
         const randomX = slopBoxXStart + Math.random() * slopBoxWidth;
         const randomY = slopBoxYStart + Math.random() * slopBoxHeight - (slopFaceHeight / 2);
 
@@ -251,7 +252,7 @@ class PlayerAvatar {
 let playerAvatar = new PlayerAvatar();
 let playerScore = 0;
 let scoreFlashState = { active: false, timer: 0 };
-let activePoofs = [];
+let waveNumber = 1;
 let activeSlopFaces = [];
 let logoImage = new Image(); // Logo state management
 let playerImage = new Image(); 
@@ -457,6 +458,7 @@ function startGame() {
     // Reset player position to center upon starting
     playerAvatar.x = canvas.width / 2 - playerAvatar.width / 2;
     playerAvatar.alive = true;
+    waveNumber = 1;
     // --- SlopBox/SlopFace Spawning ---
     // Define SlopBox boundaries and instantiate the class
     const slopBox = new SlopBox(canvas);
