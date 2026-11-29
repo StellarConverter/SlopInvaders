@@ -3,6 +3,7 @@ const POOF_WORDS = ["Poof!", "Bam!", "Pow!", "Boom!", "Arrgh", "Blah!", "Foo!"];
 const STARTUP_COOLDOWN_DURATION = 1000;
 const FIRING_COOLDOWN_DURATION = 500;
 const POOF_GRAVITY = 0.2;
+const GAME_STATE = { STOPPED: 'stopped', RUNNING: 'running', INTERMISSION: 'intermission' };
 
 class Poof {
     constructor(x, y) {
@@ -204,17 +205,17 @@ function createSlopFaces() {
 function handleAllSlopFacesDestroyed() {
     waveNumber++;
     console.log(`All SlopFaces destroyed.s (Wave: ${waveNumber}).`);
-    gameState = 'Intermission'; // Goal 2: Set gameState to 'Intermission'
+    gameState = GAME_STATE.INTERMISSION; // Goal 2: Set gameState to 'Intermission'
 }
 
 function endOfIntermission() {
     console.log("Intermission ended. Resuming game.");
     createSlopFaces(); // Start new wave
-    gameState = 'running';
+    gameState = GAME_STATE.RUNNING;
     intermissionLoopCounter = 0; // Reset counter
 }
 
-let gameState = 'stopped';
+let gameState = GAME_STATE.STOPPED;
 let canvas, ctx;
 class PlayerAvatar {
     constructor() {
@@ -301,9 +302,6 @@ function playerDiedDoEndgame() {
                 // This stops all subsequent game loops and waits for the delay.
                 // Clear active game elements and stop the game after 2 seconds
                 setTimeout(() => {
-                    activeBullets = [];
-                    activeSlopFaces = [];
-                    activePoofs = [];
                     stopGame();
                 }, 2000);
 
@@ -349,7 +347,7 @@ function updateEverything() {
     activeSlopFaces = activeSlopFaces.filter(rec => !rec.update());
     
     // Other updates (e.g., enemy movement) would go here
-    if (gameState === 'Intermission') {
+    if (gameState === GAME_STATE.INTERMISSION) {
         intermissionLoopCounter++;
         if (intermissionLoopCounter >= 100) {
             endOfIntermission();
@@ -376,7 +374,7 @@ function drawEverything() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // Draw background logo if stopped and loaded
-    if (gameState === 'stopped' && logoImage.complete && logoImage.naturalWidth > 0) {
+    if (gameState === GAME_STATE.STOPPED && logoImage.complete && logoImage.naturalWidth > 0) {
         const canvasWidth = canvas.width;
         const canvasHeight = canvas.height;
         const imgWidth = logoImage.naturalWidth;
@@ -412,7 +410,7 @@ function drawEverything() {
     playerAvatar.draw(ctx);
 
     // 3. Draw UI elements if stopped
-    if (gameState === 'stopped') {
+    if (gameState === GAME_STATE.STOPPED) {
         gameOverlay.style.display = 'flex';
         // Display instructions if needed, but we rely on the starting state for this
     } else {
@@ -455,7 +453,7 @@ function bulletHitSlopFace(bullet, slopFace) {
 }
 
 function gameLoop() {
-    if (gameState !== 'Stopped') {
+    if (gameState !== GAME_STATE.STOPPED) {
         updateEverything();
         drawEverything();
         requestAnimationFrame(gameLoop);
@@ -466,12 +464,12 @@ function gameLoop() {
 }
 
 function startGame() {
-    if (gameState !== 'stopped') return;
+    if (gameState !== GAME_STATE.STOPPED) return;
 
     console.log("Game Started.");
     waveNumber = 1;
     createSlopFaces();
-    gameState = 'running';
+    gameState = GAME_STATE.RUNNING;
 
     gameOverlay.style.display = 'none';
     // Reset player position to center upon starting
@@ -501,10 +499,14 @@ function startFiringCooldown(durationMilliseconds)
 }
 
 function stopGame() {
-    if (gameState === 'stopped') return;
+                    activeBullets = [];
+                    activeSlopFaces = [];
+                    activePoofs = [];
+
+    gameState = GAME_STATE.STOPPED;
 
     console.log("Game Stopped by click.");
-    gameState = 'stopped';
+    gameState = GAME_STATE.STOPPED;
     isPlayerShootingCooldownActive = false; // Release cooldown
 
     gameOverlay.style.display = 'flex';
@@ -514,7 +516,7 @@ function stopGame() {
 let mousePos = null;
 
 function handleMouseMove(event) {
-    if (gameState !== 'Stopped') {
+    if (gameState !== GAME_STATE.STOPPED) {
         mousePos = event;
     }
 }
@@ -559,7 +561,7 @@ document.addEventListener('DOMContentLoaded', () => {
     canvas.addEventListener('mousemove', handleMouseMove);
     // Window click handler for spawning bullets
     window.addEventListener('click', (event) => {
-        if (gameState === 'running' && !isPlayerShootingCooldownActive) {
+        if (gameState === GAME_STATE.RUNNING && !isPlayerShootingCooldownActive) {
             // Spawn bullet from the top center of player avatar
 startFiringCooldown(FIRING_COOLDOWN_DURATION);
 
