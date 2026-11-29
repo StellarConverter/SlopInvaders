@@ -469,7 +469,7 @@ function startGame() {
     const slopFaceWidth = canvas.width * 0.15; // Proportional width
 
     // Spawn 3 SlopFaces randomly within SlopBox
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < Math.min(waveNumber, 20); i++) {
         const randomX = slopBox.xStart + Math.random() * slopBox.width;
         // Random Y within the height limits of the SlopBox, centered vertically on the face
         const randomY = slopBox.yStart + Math.random() * slopBox.height - (slopFaceHeight / 2);
