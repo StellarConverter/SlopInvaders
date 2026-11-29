@@ -1,6 +1,7 @@
 // Slop Invaders Logic
 const POOF_WORDS = ["Poof!", "Bam!", "Pow!", "Boom!", "Arrgh", "Blah!", "Foo!"];
-const COOLDOWN_DURATION = 1000;
+const STARTUP_COOLDOWN_DURATION = 1000;
+const FIRING_COOLDOWN_DURATION = 500;
 const POOF_GRAVITY = 0.2;
 
 class Poof {
@@ -8,7 +9,7 @@ class Poof {
         this.x = x;
         this.y = y;
         this.creationTime = Date.now();
-        this.lifespan = 4000; // 4 seconds
+        this.lifespan = 2000; // 2 seconds
         this.word = POOF_WORDS[Math.floor(Math.random() * POOF_WORDS.length)];
         this.dots = [];
         this.size = Math.random() * 20 + 10;
@@ -82,8 +83,7 @@ class SlopFace {
         this.y = y;
         this.width = width;
         this.height = height;
-        this.sadnessLevel = Math.random() * 100; // For potential future emotion logic
-        this.spawnTimer = Math.floor(Math.random() * 4001) + 4000;
+        this.spawnBulletTimer = Math.floor(Math.random() * 4001) + 4000;
     }
 
     draw(ctx) {
@@ -100,12 +100,12 @@ class SlopFace {
 
     update() {
         // Countdown the spawn timer
-        this.spawnTimer -= 50; // Game loop runs every 50ms
-        if (this.spawnTimer <= 0) {
+        this.spawnBulletTimer -= 50; // Game loop runs every 50ms
+        if (this.spawnBulletTimer <= 0) {
             // Timer elapsed: spawn bullet and reset timer
             this.spawnBullet();
             // Reset timer to a new random value (4000ms to 8000ms)
-            this.spawnTimer = Math.floor(Math.random() * 4001) + 4000;
+            this.spawnBulletTimer = Math.floor(Math.random() * 4001) + 4000;
             return false; // Not expired/removed
         }
         return false; // Not expired/removed
@@ -181,28 +181,37 @@ function poofStorm(count) {
     }
 }
 
-function handleAllSlopFacesDestroyed() {
-    waveNumber++;
-    console.log(`All SlopFaces destroyed. Spawning Poof Storm and new SlopFaces (Wave: ${waveNumber}).`);
+function createSlopFaces() {
+    const slopBox = new SlopBox(canvas);
 
-    // Goal 2: Spawn 25 Poof objects in random locations
-    poofStorm(25);
-
-    // Goal 2: Create waveNumber new SlopFace objects, max 20
-    const slopBoxWidth = canvas.width * 0.9;
-    const slopBoxHeight = canvas.height * 0.5 - (canvas.height * 0.05);
-    const slopBoxXStart = canvas.width * 0.05;
-    const slopBoxYStart = canvas.height * 0.05;
+    // Define SlopFace dimensions (10% screen height)
     const slopFaceHeight = canvas.height * 0.1;
-    const slopFaceWidth = canvas.width * 0.15;
+    const slopFaceWidth = canvas.width * 0.15; // Proportional width
+
+
 
     for (let i = 0; i < Math.min(waveNumber, 20); i++) {
-        const randomX = slopBoxXStart + Math.random() * slopBoxWidth;
-        const randomY = slopBoxYStart + Math.random() * slopBoxHeight - (slopFaceHeight / 2);
+        const randomX = slopBox.xStart + Math.random() * slopBox.width;
+        // Random Y within the height limits of the SlopBox, centered vertically on the face
+        const randomY = slopBox.yStart + Math.random() * slopBox.height - (slopFaceHeight / 2);
 
         const newSlopFace = new SlopFace(randomX, randomY, slopFaceWidth, slopFaceHeight);
         activeSlopFaces.push(newSlopFace);
     }
+
+}
+
+function handleAllSlopFacesDestroyed() {
+    waveNumber++;
+    console.log(`All SlopFaces destroyed.s (Wave: ${waveNumber}).`);
+    gameState = 'Intermission'; // Goal 2: Set gameState to 'Intermission'
+}
+
+function endOfIntermission() {
+    console.log("Intermission ended. Resuming game.");
+    createSlopFaces(); // Start new wave
+    gameState = 'running';
+    intermissionLoopCounter = 0; // Reset counter
 }
 
 let gameState = 'stopped';
@@ -255,6 +264,7 @@ let scoreFlashState = { active: false, timer: 0 };
 let activePoofs = [];
 let waveNumber = 1;
 let activeSlopFaces = [];
+let intermissionLoopCounter = 0;
 let logoImage = new Image(); // Logo state management
 let playerImage = new Image(); 
 let slopFaceImage = new Image(); 
@@ -339,6 +349,13 @@ function updateEverything() {
     activeSlopFaces = activeSlopFaces.filter(rec => !rec.update());
     
     // Other updates (e.g., enemy movement) would go here
+    if (gameState === 'Intermission') {
+        intermissionLoopCounter++;
+        if (intermissionLoopCounter >= 100) {
+            endOfIntermission();
+        }
+        return; // Skip normal game logic during intermission
+    }
     checkCollisions();
     // Goal 3: Check if activeSlopFaces is empty and handle respawn
     if (activeSlopFaces.length === 0) {
@@ -438,7 +455,7 @@ function bulletHitSlopFace(bullet, slopFace) {
 }
 
 function gameLoop() {
-    if (gameState === 'running') {
+    if (gameState !== 'Stopped') {
         updateEverything();
         drawEverything();
         requestAnimationFrame(gameLoop);
@@ -452,46 +469,35 @@ function startGame() {
     if (gameState !== 'stopped') return;
 
     console.log("Game Started.");
+    waveNumber = 1;
+    createSlopFaces();
     gameState = 'running';
-    isCooldownActive = true; // Start cooldown immediately
 
     gameOverlay.style.display = 'none';
     // Reset player position to center upon starting
     playerAvatar.x = canvas.width / 2 - playerAvatar.width / 2;
     playerAvatar.alive = true;
-    waveNumber = 1;
-    // --- SlopBox/SlopFace Spawning ---
-    // Define SlopBox boundaries and instantiate the class
-    const slopBox = new SlopBox(canvas);
 
-    // Define SlopFace dimensions (10% screen height)
-    const slopFaceHeight = canvas.height * 0.1;
-    const slopFaceWidth = canvas.width * 0.15; // Proportional width
 
-    // Spawn 3 SlopFaces randomly within SlopBox
-    for (let i = 0; i < Math.min(waveNumber, 20); i++) {
-        const randomX = slopBox.xStart + Math.random() * slopBox.width;
-        // Random Y within the height limits of the SlopBox, centered vertically on the face
-        const randomY = slopBox.yStart + Math.random() * slopBox.height - (slopFaceHeight / 2);
-
-        const newSlopFace = new SlopFace(randomX, randomY, slopFaceWidth, slopFaceHeight);
-        activeSlopFaces.push(newSlopFace);
-    }
-    // -----------------------------------
 
     //start the click cooldown
-    isCooldownActive = true;
-        setTimeout(() => {
-            isCooldownActive = false;
-            console.log("Cooldown ended.");
-        }, COOLDOWN_DURATION);
+    startFiringCooldown(STARTUP_COOLDOWN_DURATION);
 
     // Initial Poof storm
     poofStorm(10);
 
-
     // Start the game loop
     requestAnimationFrame(gameLoop);
+}
+
+function startFiringCooldown(durationMilliseconds)
+{
+    isPlayerShootingCooldownActive = true; 
+
+        setTimeout(() => {
+            isPlayerShootingCooldownActive = false;
+            console.log("Cooldown ended.");
+        }, durationMilliseconds);
 }
 
 function stopGame() {
@@ -499,7 +505,7 @@ function stopGame() {
 
     console.log("Game Stopped by click.");
     gameState = 'stopped';
-    isCooldownActive = false; // Release cooldown
+    isPlayerShootingCooldownActive = false; // Release cooldown
 
     gameOverlay.style.display = 'flex';
 }
@@ -508,7 +514,7 @@ function stopGame() {
 let mousePos = null;
 
 function handleMouseMove(event) {
-    if (gameState === 'running') {
+    if (gameState !== 'Stopped') {
         mousePos = event;
     }
 }
@@ -553,8 +559,10 @@ document.addEventListener('DOMContentLoaded', () => {
     canvas.addEventListener('mousemove', handleMouseMove);
     // Window click handler for spawning bullets
     window.addEventListener('click', (event) => {
-        if (gameState === 'running' && !isCooldownActive) {
+        if (gameState === 'running' && !isPlayerShootingCooldownActive) {
             // Spawn bullet from the top center of player avatar
+startFiringCooldown(FIRING_COOLDOWN_DURATION);
+
             const bullet = new Bullet(playerAvatar.x + playerAvatar.width / 2, playerAvatar.y - playerAvatar.height, 0, -10, 'player');
             activeBullets.push(bullet);
         }

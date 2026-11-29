@@ -1,0 +1,14 @@
+{
+  "name": "slop-invaders",
+  "version": "1.0.0",
+  "description": "Game project for SlopInvaders",
+  "main": "logic.js",
+  "scripts": {
+    "test": "echo \"Tests not implemented yet. Please provide a test runner command.\""
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}
