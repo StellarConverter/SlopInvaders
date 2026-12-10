@@ -14,7 +14,4 @@ PlayerAvatar: The player's avatar in the game.  It lives at the bottom of the sc
 SlopFace: The Player's enemy.  Several SlopFace objects appear in the canvas.  A SlopFace can be hit by Bullets.
 Poof: a transitory visual effect, does not interact with other objects
 
-Common tests - 
-* When the app starts there should be no Javascript errors.
-* When the app starts, clicking the Start button will start the game.
-* When the mouse moves it will move the PlayerAvatar
+This app uses Jest for unit tests.  Run these test by running 'npm test' at the command line.

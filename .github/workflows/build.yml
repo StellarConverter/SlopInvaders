@@ -1,0 +1,39 @@
+name: Build SlopInvaders
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+      uses: actions/checkout@v7
+
+      - name: Package files
+        run: |
+          echo "Creating build package..."
+          # The files to be included are index.html, logic.js, style.css, and the res folder.
+          # We use a zip command to create the package.
+          zip -r slopinvaders_package.zip index.html logic.js style.css res/
+          echo "Package created successfully: slopinvaders_package.zip"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Package files
+        run: |
+          echo "Creating build package..."
+          # The files to be included are index.html, logic.js, style.css, and the res folder.
+          # We use a zip command to create the package.
+          zip -r slopinvaders_package.zip index.html logic.js style.css res/
+          echo "Package created successfully: slopinvaders_package.zip"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: slopinvaders-build
+          path: slopinvaders_package.zip
