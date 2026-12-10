@@ -21,7 +21,7 @@ jobs:
           echo "Package created successfully: slopinvaders_package.zip"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: slopinvaders-build
           path: slopinvaders_package.zip
