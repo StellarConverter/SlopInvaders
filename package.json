@@ -4,11 +4,15 @@
   "description": "Game project for SlopInvaders",
   "main": "logic.js",
   "scripts": {
-    "test": "echo \"Tests not implemented yet. Please provide a test runner command.\""
+    "test": "jest"
   },
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "jest": "^30.5.2"
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2"
+  },
+  "jest":{
+    "testEnvironment": "jsdom"
   }
 }

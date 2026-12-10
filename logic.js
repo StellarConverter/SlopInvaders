@@ -4,6 +4,7 @@ const STARTUP_COOLDOWN_DURATION = 1000;
 const FIRING_COOLDOWN_DURATION = 500;
 const POOF_GRAVITY = 0.2;
 const GAME_STATE = { STOPPED: 'stopped', RUNNING: 'running', INTERMISSION: 'intermission' };
+var isPlayerShootingCooldownActive = false;
 
 class Poof {
     constructor(x, y) {
@@ -573,3 +574,9 @@ startFiringCooldown(FIRING_COOLDOWN_DURATION);
     // Initial draw to show stopped state
     drawEverything();
 });
+
+
+if (typeof module !== 'undefined') 
+{
+	module.exports = { Poof, SlopFace, Bullet, PlayerAvatar };
+}
