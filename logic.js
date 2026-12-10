@@ -578,5 +578,5 @@ startFiringCooldown(FIRING_COOLDOWN_DURATION);
 
 if (typeof module !== 'undefined') 
 {
-	module.exports = { Poof, Bullet, PlayerAvatar };
+	module.exports = { Poof, SlopFace, Bullet, PlayerAvatar };
 }
