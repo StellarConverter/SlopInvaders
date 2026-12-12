@@ -374,6 +374,17 @@ function drawEverything() {
     // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    // Handle Intermission State Display
+    if (gameState === GAME_STATE.INTERMISSION) {
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 72px sans-serif'; // Very large font
+        ctx.textAlign = 'center';
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        ctx.fillText(`Wave ${waveNumber}`, centerX, centerY);
+        ctx.textAlign = 'left'; // Reset alignment for subsequent draws
+    }
+
     // Draw background logo if stopped and loaded
     if (gameState === GAME_STATE.STOPPED && logoImage.complete && logoImage.naturalWidth > 0) {
         const canvasWidth = canvas.width;
