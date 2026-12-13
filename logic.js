@@ -4,6 +4,34 @@ const STARTUP_COOLDOWN_DURATION = 1000;
 const FIRING_COOLDOWN_DURATION = 500;
 const POOF_GRAVITY = 0.2;
 const GAME_STATE = { STOPPED: 'stopped', RUNNING: 'running', INTERMISSION: 'intermission' };
+const soundAssets = {
+    "Player.Explode": {
+        pathArray: ["player/thump.wav", "dril.wav"]
+    }
+};
+
+function playASound(soundKey) {
+    const asset = soundAssets[soundKey];
+    if (!asset) {
+        console.error(`Sound asset not found for key: ${soundKey}`);
+        return;
+    }
+
+    const pathArray = asset.pathArray;
+    const randomPath = pathArray[Math.floor(Math.random() * pathArray.length)];
+
+    // Assuming browser environment where Audio constructor works
+    try {
+        const soundFilePath = `./res/wav/${randomPath}`;
+        const audio = new Audio(soundFilePath);
+        audio.play().catch(e => {
+            console.warn(`Audio playback failed for ${soundKey}. User may need to interact first. Error:`, e);
+        });
+    } catch (e) {
+        console.error(`Error creating or playing sound for ${soundKey}:`, e);
+    }
+}
+
 var isPlayerShootingCooldownActive = false;
 
 class Poof {
@@ -255,6 +283,8 @@ class PlayerAvatar {
             // Goal 4: Spawn a Poof at the player's location (centered)
             const newPoof = new Poof(this.x + this.width / 2, this.y - this.height / 2);
             activePoofs.push(newPoof);
+            // Play sound on explosion
+            playASound('Player.Explode');
             // Goal 4: Set 'alive' to false
             this.alive = false;
         }
