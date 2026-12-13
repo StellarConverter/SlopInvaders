@@ -6,7 +6,7 @@ const POOF_GRAVITY = 0.2;
 const GAME_STATE = { STOPPED: 'stopped', RUNNING: 'running', INTERMISSION: 'intermission' };
 const soundAssets = {
     "Player.Explode": {
-        pathArray: ["player/thump.wav", "dril.wav"]
+        pathArray: ["player/thump.wav", "player/dril.wav"]
     }
 };
 
