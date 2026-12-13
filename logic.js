@@ -480,8 +480,7 @@ function startGame() {
 
     console.log("Game Started.");
     waveNumber = 1;
-    createSlopFaces();
-    gameState = GAME_STATE.RUNNING;
+    gameState = GAME_STATE.INTERMISSION;
 
     gameOverlay.style.display = 'none';
     // Reset player position to center upon starting
