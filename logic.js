@@ -296,10 +296,12 @@ let scoreFlashState = { active: false, timer: 0 };
 let activePoofs = [];
 let waveNumber = 1;
 let activeSlopFaces = [];
+let activeTallyObjects = [];
 let intermissionLoopCounter = 0;
 let logoImage = new Image(); // Logo state management
 let playerImage = new Image(); 
 let slopFaceImage = new Image(); 
+let tallyImage = new Image(); 
 
 
 
@@ -376,6 +378,8 @@ function updateEverything() {
     activeBullets = activeBullets.filter(bullet => !bullet.update());
 
     activeSlopFaces = activeSlopFaces.filter(rec => !rec.update());
+
+    activeTallyObjects = activeTallyObjects.filter(rec => !rec.update());
     
     // Other updates (e.g., enemy movement) would go here
     if (gameState === GAME_STATE.INTERMISSION) {
@@ -445,6 +449,8 @@ function drawEverything() {
 
     // 1.5. Draw Poofs
     activePoofs.forEach(poof => poof.draw(ctx));
+    // Draw Tally Objects (Goal 4)
+    activeTallyObjects.forEach(tally => tally.draw(ctx));
     // Draw Bullets
     activeBullets.forEach(bullet => bullet.draw(ctx));
 
@@ -583,6 +589,15 @@ document.addEventListener('DOMContentLoaded', () => {
         console.error("Failed to load player image.");
     };
     playerImage.src = 'res/img/player/S1.png';
+    // Load Tally image
+    tallyImage = new Image();
+    tallyImage.onload = () => {
+        console.log("Tally image loaded successfully.");
+    };
+    tallyImage.onerror = () => {
+        console.error("Failed to load Tally image");
+    };
+    tallyImage.src = 'res/img/Tally/T1.png';
 
 
     slopFaceImage.onload = () => {
@@ -592,7 +607,6 @@ document.addEventListener('DOMContentLoaded', () => {
         console.error("Failed to load slopFaceImage");
     };
     slopFaceImage.src = 'res/img/SlopFaces/A1.png';
-
 
 
     setupCanvas();
@@ -616,7 +630,109 @@ startFiringCooldown(FIRING_COOLDOWN_DURATION);
 });
 
 
+// --- TALLY CLASS ---
+class Tally {
+    constructor(canvas) {
+        this.canvas = canvas;
+        this.width = canvas.width * 0.15; // Assume proportional size
+        this.height = canvas.height * 0.05; // 5% of canvas height
+        this.y = this.height * 0.5;
+
+        // Goal 2: Randomly pick x coordinate (extreme left or right)
+        const extremePositions = [0, canvas.width - this.width];
+        this.x = extremePositions[Math.floor(Math.random() * 2)];
+
+        // Goal 2: Calculate deltaX
+        this.deltaX = Math.round((canvas.width - this.x) / 100);
+        if (this.x > 0)
+        {
+           this.deltaX = -this.deltaX;
+        }
+this.deltaX = this.deltaX * 0.1;
+
+        // Goal 6: Random shoot countdown (20 to 50)
+        this.shootCountdown = Math.floor(Math.random() * 100) + 100;
+    }
+
+    // Goal 3: Update method
+    update() {
+        // Change x coordinate by deltaX
+        this.x += this.deltaX;
+
+        // Check if x is outside the canvas's size, deallocate if outside
+        if (this.x < 0 || this.x > this.canvas.width) {
+            return true; // Signal for deletion
+        }
+
+        // Goal 6: Countdown
+        if (this.shootCountdown > 0) {
+            this.shootCountdown--;
+            if (this.shootCountdown < 50 && this.shootCountdown % 5 == 0) {
+               this.bulletSpray();
+            }
+            return false; // Not expired
+        }
+    }
+
+    // Goal 7: Bullet spray method
+    bulletSpray() {
+        // Spawn 5 Bullet objects, owned by Tally, located at the center-point of Tally.
+        const centerX = this.x + this.width / 2;
+        const centerY = this.y + this.height / 2;
+
+        for (let i = 0; i < 5; i++) {
+            // Aimed downward with a slight random angle
+            const angle = Math.PI / 2 + (Math.random() - 0.5) * Math.PI / 2; // Range from down-left to down-right
+            const speed = 3;
+
+            // Convert angle to vx, vy
+            const vx = Math.cos(angle) * speed;
+            const vy = Math.sin(angle) * speed;
+
+            const newBullet = new Bullet(centerX, centerY, vx, vy, 'tally');
+            activeBullets.push(newBullet);
+        }
+    }
+
+    // Goal 8: Collision check
+    collisionCheck(bullet) {
+        // Check if bullet center (bullet.x, bullet.y) is within the Tally's rectangle
+        return (
+            bullet.x >= this.x &&
+            bullet.x <= this.x + this.width &&
+            bullet.y >= this.y &&
+            bullet.y <= this.y + this.height
+        );
+    }
+
+    // Goal 5: Draw method
+    draw(ctx) {
+
+        // Draw the image
+        if (tallyImage.complete && tallyImage.naturalWidth > 0) {
+            // Maintain aspect ratio while keeping height at 5% of canvas height
+            const targetHeight = ctx.canvas.height * 0.05;
+
+            const aspectRatio = tallyImage.naturalWidth / tallyImage.naturalHeight;
+            const targetWidth = targetHeight * aspectRatio;
+
+            ctx.drawImage(tallyImage, this.x, this.y, targetWidth, targetHeight);
+        } else {
+            // Fallback placeholder
+            ctx.fillStyle = 'green';
+            ctx.fillRect(this.x, this.y, this.width, this.height);
+        }
+    }
+
+    // Helper to deallocate (called when hit)
+    deallocate(poofLocation) {
+        // Create Poof object at the hit location
+        activePoofs.push(new Poof(poofLocation.x, poofLocation.y));
+    }
+}
+// --- END TALLY CLASS ---
+
 if (typeof module !== 'undefined') 
 {
-	module.exports = { Poof, SlopFace, Bullet, PlayerAvatar };
+module.exports = { Poof, SlopFace, Bullet, PlayerAvatar, Tally };
 }
